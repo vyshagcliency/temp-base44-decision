@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IMTI Platform - Architecture Decision</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700&family=Inter+Tight:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a1628;
+    --ink-2: #142036;
+    --ink-3: #1e2d47;
+    --paper: #f7f4ec;
+    --paper-2: #efe9dc;
+    --teal: #14b8a6;
+    --teal-deep: #0d9488;
+    --teal-light: #5eead4;
+    --amber: #f59e0b;
+    --rust: #dc2626;
+    --slate: #64748b;
+    --slate-light: #94a3b8;
+    --rule: #d4cdb8;
+    --rule-strong: #a8a08c;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter Tight', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.6;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* ============ TYPOGRAPHY ============ */
+  .display {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .mono {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+  }
+
+  /* ============ LAYOUT ============ */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 56px;
+  }
+  @media (max-width: 768px) {
+    .container { padding: 0 24px; }
+  }
+
+  section {
+    padding: 88px 0;
+    position: relative;
+  }
+  section.dark {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  /* ============ HERO ============ */
+  .hero {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 56px 0 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -100px; right: -100px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle at center, rgba(20,184,166,0.14), transparent 65%);
+    pointer-events: none;
+  }
+
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 2;
+    position: relative;
+    margin-bottom: 80px;
+  }
+
+  .hero-mark {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-weight: 500;
+    font-size: 0.9rem;
+    letter-spacing: 0.04em;
+  }
+
+  .hero-mark .dot {
+    width: 9px; height: 9px;
+    background: var(--teal);
+    border-radius: 50%;
+  }
+
+  .hero-meta {
+    text-align: right;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--slate-light);
+  }
+
+  .hero-content {
+    z-index: 2;
+    position: relative;
+    padding: 40px 0;
+  }
+
+  .hero h1 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2.2rem, 5.5vw, 4.2rem);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    margin-bottom: 28px;
+    max-width: 22ch;
+  }
+
+  .hero-sub {
+    font-size: 1.1rem;
+    color: var(--slate-light);
+    max-width: 60ch;
+    line-height: 1.65;
+    font-weight: 400;
+  }
+
+  /* ============ SECTION HEADERS ============ */
+  .section-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    color: var(--teal-deep);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-transform: uppercase;
+  }
+  .section-num::before {
+    content: '';
+    width: 24px; height: 1px;
+    background: var(--teal-deep);
+  }
+  section.dark .section-num { color: var(--teal-light); }
+  section.dark .section-num::before { background: var(--teal-light); }
+
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(1.8rem, 3.8vw, 2.8rem);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 24px;
+    max-width: 26ch;
+  }
+
+  .section-lede {
+    font-size: 1.08rem;
+    color: var(--ink-3);
+    max-width: 64ch;
+    line-height: 1.65;
+    margin-bottom: 40px;
+  }
+  section.dark .section-lede { color: #cbd5e1; }
+
+  /* ============ PROSE ============ */
+  .prose p {
+    font-size: 1.02rem;
+    line-height: 1.7;
+    margin-bottom: 1.2em;
+    color: var(--ink-2);
+    max-width: 68ch;
+  }
+  section.dark .prose p { color: #cbd5e1; }
+  .prose strong { font-weight: 600; color: var(--ink); }
+  section.dark .prose strong { color: var(--paper); }
+
+  /* ============ GRID HELPERS ============ */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  @media (max-width: 900px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  /* ============ APP CARDS ============ */
+  .apps-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-top: 48px;
+  }
+  @media (max-width: 900px) {
+    .apps-row { grid-template-columns: 1fr; }
+  }
+
+  .app-card {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 36px;
+    position: relative;
+  }
+  .app-card .num {
+    font-family: 'Fraunces', serif;
+    font-size: 3rem;
+    color: var(--teal);
+    line-height: 0.8;
+    margin-bottom: 16px;
+    font-weight: 300;
+  }
+  .app-card .name {
+    font-family: 'Fraunces', serif;
+    font-size: 1.5rem;
+    font-weight: 500;
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+  .app-card .tagline {
+    color: var(--teal-deep);
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+  .app-card .desc {
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: var(--ink-3);
+    margin-bottom: 24px;
+  }
+  .app-card .feature-list {
+    list-style: none;
+    border-top: 1px solid var(--rule);
+    padding-top: 18px;
+  }
+  .app-card .feature-list li {
+    padding: 7px 0;
+    font-size: 0.88rem;
+    color: var(--ink-3);
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .app-card .feature-list li::before {
+    content: ' - ';
+    color: var(--teal-deep);
+    flex-shrink: 0;
+  }
+
+  /* ============ THE OBSERVATION BOX ============ */
+  .obs-box {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 48px 56px;
+    margin: 56px 0;
+    position: relative;
+  }
+  .obs-box::before {
+    content: '';
+    position: absolute;
+    top: 20px; left: 0;
+    width: 3px;
+    bottom: 20px;
+    background: var(--teal);
+  }
+  .obs-box .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: var(--teal-light);
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+  .obs-box .quote {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+    line-height: 1.3;
+    font-weight: 400;
+  }
+  @media (max-width: 768px) {
+    .obs-box { padding: 36px 28px; }
+  }
+
+  /* ============ QUESTIONS ============ */
+  .questions {
+    margin: 48px 0;
+    padding: 40px;
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+  }
+  @media (max-width: 768px) {
+    .questions { padding: 24px; }
+  }
+
+  .question {
+    margin-bottom: 28px;
+  }
+  .question:last-child { margin-bottom: 0; }
+
+  .q-text {
+    font-family: 'Fraunces', serif;
+    font-size: 1.2rem;
+    font-weight: 500;
+    margin-bottom: 10px;
+    color: var(--ink);
+    display: flex;
+    gap: 14px;
+    align-items: baseline;
+  }
+  .q-text .step {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 4px 9px;
+    align-self: center;
+    flex-shrink: 0;
+  }
+  .q-answer {
+    color: var(--ink-3);
+    line-height: 1.65;
+    padding-left: 20px;
+    border-left: 2px solid var(--teal);
+    font-size: 0.96rem;
+  }
+  .q-answer strong { color: var(--ink); }
+
+  /* ============ BUSINESS ANSWERS RECAP ============ */
+  .recap-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin: 40px 0;
+  }
+  @media (max-width: 768px) {
+    .recap-grid { grid-template-columns: 1fr; }
+  }
+  .recap-item {
+    background: var(--paper);
+    border-left: 3px solid var(--teal);
+    padding: 20px 24px;
+  }
+  .recap-q {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--slate);
+    margin-bottom: 6px;
+  }
+  .recap-a {
+    font-family: 'Fraunces', serif;
+    font-size: 1.08rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+
+  /* ============ FLOW DIAGRAMS ============ */
+  .flow-wrap {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 40px 28px;
+    margin: 36px 0;
+    overflow-x: auto;
+  }
+  .flow-caption {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 0.8rem;
+    color: var(--slate);
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+
+  /* ============ OPTIONS ============ */
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin: 48px 0;
+  }
+  @media (max-width: 900px) {
+    .options-grid { grid-template-columns: 1fr; }
+  }
+
+  .option {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 28px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .option.preferred {
+    border: 2px solid var(--teal);
+    background: var(--paper);
+  }
+  .option.rejected {
+    background: var(--paper-2);
+  }
+  .option-badge {
+    position: absolute;
+    top: -9px; left: 24px;
+    background: var(--teal);
+    color: var(--paper);
+    padding: 4px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  .option-badge.x { background: var(--rust); }
+  .option-letter {
+    font-family: 'Fraunces', serif;
+    font-size: 2.6rem;
+    line-height: 1;
+    font-weight: 300;
+    color: var(--teal-deep);
+    margin-bottom: 8px;
+  }
+  .option.rejected .option-letter { color: var(--rust); }
+  .option-name {
+    font-family: 'Fraunces', serif;
+    font-size: 1.2rem;
+    font-weight: 500;
+    margin-bottom: 4px;
+    line-height: 1.2;
+  }
+  .option-tagline {
+    font-size: 0.85rem;
+    color: var(--slate);
+    margin-bottom: 22px;
+    line-height: 1.4;
+  }
+  .option-section {
+    margin-bottom: 18px;
+  }
+  .option-section-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--slate);
+    margin-bottom: 8px;
+  }
+  .option-section ul {
+    list-style: none;
+  }
+  .option-section ul li {
+    font-size: 0.86rem;
+    padding: 4px 0;
+    color: var(--ink-3);
+    line-height: 1.5;
+    display: flex;
+    gap: 8px;
+  }
+  .option-section.pros li::before { content: '+'; color: var(--teal-deep); font-weight: 600; flex-shrink: 0; }
+  .option-section.cons li::before { content: '−'; color: var(--rust); font-weight: 600; flex-shrink: 0; }
+
+  /* ============ TABLE ============ */
+  .trade-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 36px 0;
+    font-size: 0.9rem;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+  }
+  .trade-table th, .trade-table td {
+    padding: 14px 18px;
+    text-align: left;
+    border-bottom: 1px solid var(--rule);
+  }
+  .trade-table th {
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 500;
+    font-size: 0.82rem;
+  }
+  .trade-table tbody tr:hover { background: var(--paper-2); }
+  .trade-table td:first-child {
+    font-weight: 500;
+    color: var(--ink);
+    font-size: 0.88rem;
+  }
+  .rating {
+    display: inline-block;
+    padding: 3px 10px;
+    font-size: 0.76rem;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.02em;
+    font-weight: 500;
+  }
+  .rating.green { background: rgba(20,184,166,0.15); color: var(--teal-deep); }
+  .rating.amber { background: rgba(245,158,11,0.15); color: #b45309; }
+  .rating.red { background: rgba(220,38,38,0.12); color: var(--rust); }
+  @media (max-width: 900px) {
+    .trade-table-wrap { overflow-x: auto; }
+    .trade-table { min-width: 720px; }
+  }
+
+  /* ============ RECOMMENDATION ============ */
+  .rec-section {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 96px 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .rec-section::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(20,184,166,0.15), transparent 70%);
+  }
+  .rec-headline {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2rem, 4.5vw, 3.4rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    font-weight: 400;
+    margin-bottom: 28px;
+    max-width: 24ch;
+    position: relative;
+    z-index: 2;
+  }
+  .rec-text {
+    font-size: 1.1rem;
+    color: #cbd5e1;
+    max-width: 64ch;
+    line-height: 1.7;
+    position: relative;
+    z-index: 2;
+  }
+  .rec-text strong { color: var(--paper); }
+  .rec-points {
+    margin-top: 48px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+    position: relative;
+    z-index: 2;
+  }
+  @media (max-width: 768px) {
+    .rec-points { grid-template-columns: 1fr; }
+  }
+  .rec-point {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 24px;
+  }
+  .rec-point-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    color: var(--teal-light);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .rec-point h4 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.15rem;
+    font-weight: 500;
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+  .rec-point p {
+    font-size: 0.92rem;
+    color: #cbd5e1;
+    line-height: 1.6;
+  }
+
+  /* ============ DEVICE LIST ============ */
+  .devices { margin: 40px 0 0; }
+  .device-row {
+    display: grid;
+    grid-template-columns: 200px 200px 1fr;
+    gap: 24px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--rule);
+    align-items: baseline;
+  }
+  .device-row:first-of-type { border-top: 1px solid var(--ink); }
+  .device-row .cat {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--slate);
+  }
+  .device-row .tech {
+    font-family: 'Fraunces', serif;
+    font-size: 1.08rem;
+    font-weight: 500;
+  }
+  .device-row .func {
+    font-size: 0.92rem;
+    color: var(--ink-3);
+    line-height: 1.55;
+  }
+  @media (max-width: 768px) {
+    .device-row { grid-template-columns: 1fr; gap: 4px; padding: 12px 0; }
+  }
+
+  /* ============ DIVIDER ============ */
+  .divider {
+    text-align: center;
+    margin: 64px 0;
+    color: var(--rule-strong);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.4em;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    display: inline-block;
+    width: 60px;
+    height: 1px;
+    background: var(--rule);
+    vertical-align: middle;
+    margin: 0 16px;
+  }
+
+  /* ============ FOOTER ============ */
+  footer {
+    background: var(--ink);
+    color: var(--slate-light);
+    padding: 36px 0;
+    border-top: 1px solid var(--ink-3);
+    font-size: 0.82rem;
+  }
+  .footer-row {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .footer-row .mark {
+    color: var(--paper);
+    font-family: 'Fraunces', serif;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  @media print {
+    section { padding: 48px 0; page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-top">
+      <div class="hero-mark">
+        <span class="dot"></span>
+        <span>IMTI · PLATFORM ARCHITECTURE</span>
+      </div>
+      <div class="hero-meta">
+        <div>MAY 2026</div>
+      </div>
+    </div>
+
+    <div class="hero-content">
+      <h1>Where the IMTI platform should live as we scale.</h1>
+      <p class="hero-sub">We have two working applications today. As we move toward franchising and as Zoho becomes our central system, we need to decide what to do with these apps - keep them where they are, change how they connect to Zoho, or rebuild on a different foundation. This document walks through the options and our recommendation.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHAT WE HAVE ============ -->
+<section>
+  <div class="container">
+    <div class="section-num">01 · What we have today</div>
+    <h2 class="section-title">Two applications, built on Base44.</h2>
+    <p class="section-lede">Both are live and working. Both were built quickly to prove that the idea makes sense. They do different jobs for different people, and right now they don't talk to each other.</p>
+
+    <div class="apps-row">
+      <div class="app-card">
+        <div class="num">01</div>
+        <div class="name">Athletic Performance Lab</div>
+        <div class="tagline">For coaches and the athletes they train</div>
+        <p class="desc">Manages athlete rosters, captures testing data over time, and shows performance trends. Built around the athlete as a long-term record. Used by strength coaches managing dozens to hundreds of athletes.</p>
+        <ul class="feature-list">
+          <li>Athlete rosters and individual profiles</li>
+          <li>Performance trend tracking over seasons</li>
+          <li>AI extraction from Kinotek, VO2 Master, and other device reports</li>
+          <li>AI-generated coaching insights and team analysis</li>
+          <li>Leaderboards, player cards, PDF reports</li>
+          <li>Read-only athlete portal via email invite</li>
+        </ul>
+      </div>
+
+      <div class="app-card">
+        <div class="num">02</div>
+        <div class="name">Assessment Manager</div>
+        <div class="tagline">For clinicians running intake assessments</div>
+        <p class="desc">Walks a clinician through a three-step assessment workflow: client intake, movement scoring, and a branded summary email to the client. Built around a single assessment session, not a long-term relationship.</p>
+        <ul class="feature-list">
+          <li>Three-step assessment wizard</li>
+          <li>AI Note Taker that listens to the intake conversation</li>
+          <li>Standardized movement scoring across 12 metrics</li>
+          <li>Treatment plan and package recommendations</li>
+          <li>Branded summary emails sent automatically</li>
+          <li>Draft and Sent status tracking</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="obs-box">
+      <div class="label">Something worth noticing</div>
+      <p class="quote">A clinical client at IMTI and an athlete in a performance program could easily be the same person. Today, the two apps treat them as completely separate records in completely separate systems - so we lose that connection every time.</p>
+    </div>
+
+    <h3 class="display" style="font-size: 1.5rem; margin-top: 64px; margin-bottom: 16px;">The testing equipment both apps need to work with</h3>
+    <p style="color: var(--ink-3); max-width: 62ch; font-size: 0.98rem;">The data sources are the same family of devices. Today each app handles ingestion separately. In a unified platform, this becomes one shared pipeline.</p>
+
+    <div class="devices">
+      <div class="device-row" style="border-bottom: 2px solid var(--ink);">
+        <div class="cat" style="color: var(--ink); font-weight: 600;">Category</div>
+        <div class="cat" style="color: var(--ink); font-weight: 600;">Technology</div>
+        <div class="cat" style="color: var(--ink); font-weight: 600;">Function</div>
+      </div>
+      <div class="device-row">
+        <div class="cat">Metabolic Analysis</div>
+        <div class="tech">VO2 Master Analyzer</div>
+        <div class="func">VO2 Max and resting metabolic rate testing</div>
+      </div>
+      <div class="device-row">
+        <div class="cat">Performance Profiling</div>
+        <div class="tech">GymAware Flex</div>
+        <div class="func">Velocity-based training and bar-speed tracking</div>
+      </div>
+      <div class="device-row">
+        <div class="cat">Motion Capture</div>
+        <div class="tech">Kinotek</div>
+        <div class="func">3D movement analysis and asymmetry detection</div>
+      </div>
+      <div class="device-row">
+        <div class="cat">Speed &amp; Jump Systems</div>
+        <div class="tech">OVR Performance</div>
+        <div class="func">Jump height, sprint times, power output</div>
+      </div>
+      <div class="device-row">
+        <div class="cat">Reaction &amp; Agility</div>
+        <div class="tech">BlazePods</div>
+        <div class="func">Cognitive and neuromuscular response</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider">·  ·  ·</div>
+
+<!-- ============ THE QUESTIONS ============ -->
+<section style="background: var(--paper-2);">
+  <div class="container">
+    <div class="section-num">02 · The questions underneath the question</div>
+    <h2 class="section-title">"Base44 plus Zoho, or all-Zoho?" is actually four separate questions.</h2>
+    <p class="section-lede">Treating it as one question forces a yes-or-no answer that doesn't fit. Breaking it into four lets us answer each one on its own merits.</p>
+
+    <div class="questions">
+      <div class="question">
+        <div class="q-text"><span class="step">Q1</span>Where does the master record for each person live?</div>
+        <div class="q-answer">Zoho holds the customer relationship - who they are, what packages they've bought, what stage they're at in our sales process. The app holds the assessments - their performance numbers, history, files. The two share a connection through the same person ID. This way each system does what it's good at.</div>
+        <div style="margin-top: 24px;">
+          <svg viewBox="0 0 900 340" xmlns="http://www.w3.org/2000/svg" style="font-family: 'Inter Tight', sans-serif; max-width: 100%; height: auto; display: block; margin: 0 auto;">
+            <!-- Central person -->
+            <circle cx="450" cy="170" r="56" fill="#0a1628"/>
+            <circle cx="450" cy="170" r="56" fill="none" stroke="#14b8a6" stroke-width="2"/>
+            <text x="450" y="158" text-anchor="middle" font-size="11" fill="#5eead4" font-family="JetBrains Mono,monospace" letter-spacing="1">PERSON</text>
+            <text x="450" y="178" text-anchor="middle" font-size="13" fill="#f7f4ec" font-weight="500">Sarah</text>
+            <text x="450" y="196" text-anchor="middle" font-size="10" fill="#94a3b8" font-family="JetBrains Mono,monospace">ID #4821</text>
+
+            <!-- Connecting lines -->
+            <line x1="394" y1="170" x2="220" y2="170" stroke="#14b8a6" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <line x1="506" y1="170" x2="680" y2="170" stroke="#0d9488" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+            <!-- LEFT: ZOHO -->
+            <rect x="40" y="60" width="180" height="220" rx="4" fill="#fff" stroke="#0d9488" stroke-width="2"/>
+            <text x="130" y="88" text-anchor="middle" font-size="10" fill="#0d9488" font-family="JetBrains Mono,monospace" letter-spacing="1.5">ZOHO CRM</text>
+            <line x1="60" y1="100" x2="200" y2="100" stroke="#d4cdb8"/>
+            <text x="60" y="125" font-size="11" fill="#1e2d47">Email &amp; phone</text>
+            <text x="60" y="145" font-size="11" fill="#1e2d47">Address</text>
+            <text x="60" y="165" font-size="11" fill="#1e2d47">Annual Membership</text>
+            <text x="60" y="185" font-size="11" fill="#1e2d47">Last invoice paid</text>
+            <text x="60" y="205" font-size="11" fill="#1e2d47">Marketing emails opened</text>
+            <text x="60" y="225" font-size="11" fill="#1e2d47">Referred by John</text>
+            <text x="60" y="245" font-size="11" fill="#1e2d47">Franchise: San Diego</text>
+            <text x="130" y="270" text-anchor="middle" font-size="9" fill="#64748b" font-family="JetBrains Mono,monospace" letter-spacing="1">WHO SHE IS</text>
+
+            <!-- RIGHT: APP -->
+            <rect x="680" y="60" width="180" height="220" rx="4" fill="#0a1628"/>
+            <rect x="680" y="60" width="180" height="3" fill="#14b8a6"/>
+            <text x="770" y="88" text-anchor="middle" font-size="10" fill="#5eead4" font-family="JetBrains Mono,monospace" letter-spacing="1.5">THE APP</text>
+            <line x1="700" y1="100" x2="840" y2="100" stroke="#1e2d47"/>
+            <text x="700" y="125" font-size="11" fill="#cbd5e1">VO2 Max: 48.2</text>
+            <text x="700" y="145" font-size="11" fill="#cbd5e1">Last assessment: Apr 2</text>
+            <text x="700" y="165" font-size="11" fill="#cbd5e1">6 assessments on file</text>
+            <text x="700" y="185" font-size="11" fill="#cbd5e1">Movement score: 82</text>
+            <text x="700" y="205" font-size="11" fill="#cbd5e1">Kinotek PDF · Mar 12</text>
+            <text x="700" y="225" font-size="11" fill="#cbd5e1">Left ankle (mild)</text>
+            <text x="700" y="245" font-size="11" fill="#cbd5e1">AI insight (generated)</text>
+            <text x="770" y="270" text-anchor="middle" font-size="9" fill="#94a3b8" font-family="JetBrains Mono,monospace" letter-spacing="1">WHAT WE'VE MEASURED</text>
+
+            <!-- Caption -->
+            <text x="450" y="318" text-anchor="middle" font-size="11" fill="#64748b" font-family="JetBrains Mono,monospace" letter-spacing="1">ONE PERSON · TWO SYSTEMS · SHARED ID</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="question">
+        <div class="q-text"><span class="step">Q2</span>Where does device data go first - to the app, or to Zoho directly?</div>
+        <div class="q-answer">To the app first. The app reads the device file (Kinotek PDF, VO2 output, etc.), uses AI to extract the numbers, stores the result, and then sends a short summary to Zoho. Zoho doesn't need to know every detail of every assessment - it just needs to know "this person was assessed, here's the headline."</div>
+      </div>
+
+      <div class="question">
+        <div class="q-text"><span class="step">Q3</span>Should we combine the two apps into one?</div>
+        <div class="q-answer">Combine the data behind the scenes, but keep the two interfaces separate. A strength coach managing 200 athletes and a clinician running a one-on-one intake are doing different jobs - forcing one screen design on both would make both worse. The benefit of unifying the data is that if the same person shows up in both contexts, we'd know.</div>
+      </div>
+
+      <div class="question">
+        <div class="q-text"><span class="step">Q4</span>What foundation should the apps actually run on?</div>
+        <div class="q-answer">This is the question that depends on the business direction - how committed Zoho is, how serious franchising is, whether this is internal-only or something we want to sell to other labs. The next section covers what we know about those, and the section after that walks through the three real options.</div>
+      </div>
+    </div>
+
+    <h3 class="display" style="font-size: 1.4rem; margin-top: 64px; margin-bottom: 16px;">What we know about the business direction</h3>
+    <p style="color: var(--ink-3); max-width: 62ch; font-size: 0.98rem;">Six things you've confirmed. Together, they make the answer to Q4 much clearer than it would be otherwise.</p>
+
+    <div class="recap-grid">
+      <div class="recap-item">
+        <div class="recap-q">Scale &amp; growth</div>
+        <div class="recap-a">Building for franchising and expansion.</div>
+      </div>
+      <div class="recap-item">
+        <div class="recap-q">Tolerance for system sprawl</div>
+        <div class="recap-a">Minimize systems - franchisees can't fight friction.</div>
+      </div>
+      <div class="recap-item">
+        <div class="recap-q">Zoho commitment</div>
+        <div class="recap-a">Locked. Zoho will run sales, marketing, campaigns.</div>
+      </div>
+      <div class="recap-item">
+        <div class="recap-q">Internal or external product?</div>
+        <div class="recap-a">Internal operations only.</div>
+      </div>
+      <div class="recap-item">
+        <div class="recap-q">Engineering capability</div>
+        <div class="recap-a">Team is stronger in code than in no-code tools.</div>
+      </div>
+      <div class="recap-item">
+        <div class="recap-q">Timeline pressure</div>
+        <div class="recap-a">None. We can take the time to do this right.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider">·  ·  ·</div>
+
+<!-- ============ HOW DATA FLOWS ============ -->
+<section>
+  <div class="container">
+    <div class="section-num">03 · How data should flow</div>
+    <h2 class="section-title">The right shape: device, to app, to Zoho.</h2>
+    <p class="section-lede">There are two ways the device data could move through the system. One works and one doesn't. The diagrams below show why.</p>
+
+    <h3 class="display" style="font-size: 1.3rem; margin-top: 56px; margin-bottom: 12px;">Recommended - app handles ingestion, Zoho gets the summary</h3>
+    <p style="color: var(--ink-3); max-width: 62ch; margin-bottom: 24px; font-size: 0.96rem;">The app reads each device file, extracts and stores the data, runs the analysis, and pushes a short summary to Zoho. Zoho stays focused on the customer relationship; the app stays focused on the performance data.</p>
+
+    <div class="flow-wrap">
+      <svg viewBox="0 0 1100 380" xmlns="http://www.w3.org/2000/svg" style="font-family: 'Inter Tight', sans-serif;">
+        <g>
+          <rect x="20" y="20" width="170" height="44" rx="3" fill="#fff" stroke="#a8a08c" stroke-width="1"/>
+          <text x="105" y="46" text-anchor="middle" font-size="13" fill="#0a1628" font-weight="500">VO2 Master PDF</text>
+
+          <rect x="20" y="80" width="170" height="44" rx="3" fill="#fff" stroke="#a8a08c" stroke-width="1"/>
+          <text x="105" y="106" text-anchor="middle" font-size="13" fill="#0a1628" font-weight="500">Kinotek PDF</text>
+
+          <rect x="20" y="140" width="170" height="44" rx="3" fill="#fff" stroke="#a8a08c" stroke-width="1"/>
+          <text x="105" y="166" text-anchor="middle" font-size="13" fill="#0a1628" font-weight="500">GymAware CSV</text>
+
+          <rect x="20" y="200" width="170" height="44" rx="3" fill="#fff" stroke="#a8a08c" stroke-width="1"/>
+          <text x="105" y="226" text-anchor="middle" font-size="13" fill="#0a1628" font-weight="500">BlazePod Data</text>
+
+          <rect x="20" y="260" width="170" height="44" rx="3" fill="#fff" stroke="#a8a08c" stroke-width="1"/>
+          <text x="105" y="286" text-anchor="middle" font-size="13" fill="#0a1628" font-weight="500">OVR Output</text>
+
+          <text x="105" y="335" text-anchor="middle" font-size="11" fill="#64748b" font-family="JetBrains Mono,monospace" letter-spacing="1.5">DEVICES</text>
+        </g>
+
+        <g stroke="#14b8a6" stroke-width="1.5" fill="none">
+          <path d="M 195 42 L 385 160" marker-end="url(#arr)"/>
+          <path d="M 195 102 L 385 160" marker-end="url(#arr)"/>
+          <path d="M 195 162 L 385 160" marker-end="url(#arr)"/>
+          <path d="M 195 222 L 385 160" marker-end="url(#arr)"/>
+          <path d="M 195 282 L 385 160" marker-end="url(#arr)"/>
+        </g>
+
+        <rect x="390" y="60" width="280" height="200" rx="4" fill="#0a1628"/>
+        <rect x="390" y="60" width="280" height="3" fill="#14b8a6"/>
+        <text x="530" y="92" text-anchor="middle" font-size="11" fill="#5eead4" font-family="JetBrains Mono,monospace" letter-spacing="1.5">THE APP</text>
+        <text x="530" y="120" text-anchor="middle" font-size="17" fill="#f7f4ec" font-weight="500" font-family="Fraunces,serif">Reads &amp; understands</text>
+
+        <line x1="420" y1="140" x2="640" y2="140" stroke="#1e2d47" stroke-width="1"/>
+
+        <text x="530" y="162" text-anchor="middle" font-size="13" fill="#cbd5e1">AI extracts the numbers</text>
+        <text x="530" y="184" text-anchor="middle" font-size="13" fill="#cbd5e1">Stores assessment history</text>
+        <text x="530" y="206" text-anchor="middle" font-size="13" fill="#cbd5e1">Powers charts &amp; insights</text>
+        <text x="530" y="228" text-anchor="middle" font-size="13" fill="#cbd5e1">Both UIs work from this</text>
+
+        <text x="530" y="335" text-anchor="middle" font-size="11" fill="#64748b" font-family="JetBrains Mono,monospace" letter-spacing="1.5">PERFORMANCE DATA LIVES HERE</text>
+
+        <g stroke="#0d9488" stroke-width="2" fill="none">
+          <path d="M 670 140 L 850 140" marker-end="url(#arr2)"/>
+        </g>
+        <text x="760" y="125" text-anchor="middle" font-size="10" fill="#0d9488" font-family="JetBrains Mono,monospace" letter-spacing="0.5">SUMMARY</text>
+        <path d="M 850 180 L 670 180" stroke="#0d9488" stroke-width="2" fill="none" marker-end="url(#arr2)"/>
+        <text x="760" y="200" text-anchor="middle" font-size="10" fill="#0d9488" font-family="JetBrains Mono,monospace" letter-spacing="0.5">CONTACT INFO</text>
+
+        <rect x="860" y="60" width="220" height="200" rx="4" fill="#fff" stroke="#0d9488" stroke-width="2"/>
+        <text x="970" y="92" text-anchor="middle" font-size="11" fill="#0d9488" font-family="JetBrains Mono,monospace" letter-spacing="1.5">ZOHO CRM</text>
+        <text x="970" y="120" text-anchor="middle" font-size="17" fill="#0a1628" font-weight="500" font-family="Fraunces,serif">Customer brain</text>
+
+        <line x1="880" y1="140" x2="1060" y2="140" stroke="#d4cdb8" stroke-width="1"/>
+
+        <text x="970" y="162" text-anchor="middle" font-size="13" fill="#1e2d47">Contacts and accounts</text>
+        <text x="970" y="184" text-anchor="middle" font-size="13" fill="#1e2d47">Packages and deals</text>
+        <text x="970" y="206" text-anchor="middle" font-size="13" fill="#1e2d47">Marketing campaigns</text>
+        <text x="970" y="228" text-anchor="middle" font-size="13" fill="#1e2d47">Billing and workflows</text>
+
+        <text x="970" y="335" text-anchor="middle" font-size="11" fill="#64748b" font-family="JetBrains Mono,monospace" letter-spacing="1.5">CUSTOMER DATA LIVES HERE</text>
+
+        <defs>
+          <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+            <path d="M 0 0 L 8 4 L 0 8 z" fill="#14b8a6"/>
+          </marker>
+          <marker id="arr2" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+            <path d="M 0 0 L 8 4 L 0 8 z" fill="#0d9488"/>
+          </marker>
+        </defs>
+      </svg>
+      <div class="flow-caption">RECOMMENDED FLOW</div>
+    </div>
+
+    <h3 class="display" style="font-size: 1.3rem; margin-top: 72px; margin-bottom: 12px;">Not recommended - each device piping straight into Zoho</h3>
+    <p style="color: var(--ink-3); max-width: 62ch; margin-bottom: 24px; font-size: 0.96rem;">On paper this looks cleaner - "Zoho is the brain, so everything goes to Zoho." In practice each device needs its own pipeline (via something like Zapier), the AI extraction gets disconnected from where it's actually used, and if Zoho is down, we lose assessments.</p>
+
+    <div class="flow-wrap">
+      <svg viewBox="0 0 1100 320" xmlns="http://www.w3.org/2000/svg" style="font-family: 'Inter Tight', sans-serif;">
+        <g>
+          <rect x="20" y="30" width="150" height="38" rx="3" fill="#fff" stroke="#a8a08c"/>
+          <text x="95" y="54" text-anchor="middle" font-size="12" fill="#0a1628">VO2 Master</text>
+
+          <rect x="20" y="80" width="150" height="38" rx="3" fill="#fff" stroke="#a8a08c"/>
+          <text x="95" y="104" text-anchor="middle" font-size="12" fill="#0a1628">Kinotek</text>
+
+          <rect x="20" y="130" width="150" height="38" rx="3" fill="#fff" stroke="#a8a08c"/>
+          <text x="95" y="154" text-anchor="middle" font-size="12" fill="#0a1628">GymAware</text>
+
+          <rect x="20" y="180" width="150" height="38" rx="3" fill="#fff" stroke="#a8a08c"/>
+          <text x="95" y="204" text-anchor="middle" font-size="12" fill="#0a1628">BlazePods</text>
+        </g>
+
+        <g stroke="#dc2626" stroke-width="1.5" fill="none" stroke-dasharray="6 4">
+          <path d="M 175 49 L 380 49" marker-end="url(#arr-r)"/>
+          <path d="M 175 99 L 380 99" marker-end="url(#arr-r)"/>
+          <path d="M 175 149 L 380 149" marker-end="url(#arr-r)"/>
+          <path d="M 175 199 L 380 199" marker-end="url(#arr-r)"/>
+        </g>
+
+        <g>
+          <rect x="385" y="30" width="160" height="38" rx="3" fill="#fef2f2" stroke="#dc2626"/>
+          <text x="465" y="54" text-anchor="middle" font-size="11" fill="#dc2626">Pipeline #1</text>
+
+          <rect x="385" y="80" width="160" height="38" rx="3" fill="#fef2f2" stroke="#dc2626"/>
+          <text x="465" y="104" text-anchor="middle" font-size="11" fill="#dc2626">Pipeline #2</text>
+
+          <rect x="385" y="130" width="160" height="38" rx="3" fill="#fef2f2" stroke="#dc2626"/>
+          <text x="465" y="154" text-anchor="middle" font-size="11" fill="#dc2626">Pipeline #3</text>
+
+          <rect x="385" y="180" width="160" height="38" rx="3" fill="#fef2f2" stroke="#dc2626"/>
+          <text x="465" y="204" text-anchor="middle" font-size="11" fill="#dc2626">Pipeline #4</text>
+        </g>
+
+        <g stroke="#dc2626" stroke-width="1.5" fill="none" stroke-dasharray="6 4">
+          <path d="M 550 49 L 720 130" marker-end="url(#arr-r)"/>
+          <path d="M 550 99 L 720 130" marker-end="url(#arr-r)"/>
+          <path d="M 550 149 L 720 130" marker-end="url(#arr-r)"/>
+          <path d="M 550 199 L 720 130" marker-end="url(#arr-r)"/>
+        </g>
+
+        <rect x="725" y="100" width="200" height="100" rx="4" fill="#fff" stroke="#0d9488" stroke-width="2"/>
+        <text x="825" y="135" text-anchor="middle" font-size="13" fill="#0d9488" font-family="JetBrains Mono,monospace">ZOHO CRM</text>
+        <text x="825" y="160" text-anchor="middle" font-size="11" fill="#1e2d47">Acts as warehouse</text>
+        <text x="825" y="178" text-anchor="middle" font-size="11" fill="#1e2d47">(not what it's built for)</text>
+
+        <g stroke="#94a3b8" stroke-width="1" fill="none" stroke-dasharray="3 3">
+          <path d="M 925 150 L 1050 150"/>
+        </g>
+
+        <rect x="945" y="115" width="140" height="70" rx="4" fill="#0a1628"/>
+        <text x="1015" y="140" text-anchor="middle" font-size="11" fill="#5eead4" font-family="JetBrains Mono,monospace">APP</text>
+        <text x="1015" y="160" text-anchor="middle" font-size="11" fill="#cbd5e1">reads it back</text>
+        <text x="1015" y="175" text-anchor="middle" font-size="11" fill="#cbd5e1">(slower, fragile)</text>
+
+        <text x="550" y="270" text-anchor="middle" font-size="11" fill="#dc2626" font-family="JetBrains Mono,monospace" letter-spacing="1">FOUR PIPELINES TO MAINTAIN · ZOHO BECOMES A SINGLE POINT OF FAILURE</text>
+
+        <defs>
+          <marker id="arr-r" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+            <path d="M 0 0 L 8 4 L 0 8 z" fill="#dc2626"/>
+          </marker>
+        </defs>
+      </svg>
+      <div class="flow-caption">NOT RECOMMENDED</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider">·  ·  ·</div>
+
+<!-- ============ THREE OPTIONS ============ -->
+<section style="background: var(--paper-2);">
+  <div class="container">
+    <div class="section-num">04 · Three options for where the apps actually run</div>
+    <h2 class="section-title">Three foundations to choose from.</h2>
+    <p class="section-lede">Once we've decided how data flows, the last question is what platform the apps themselves run on. Three real options. Each has trade-offs against the six things we know about the business direction.</p>
+
+    <!-- Visual shape comparison of the three options -->
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 32px 0 56px;">
+
+      <!-- Option A sketch -->
+      <div style="background: var(--paper); border: 1px solid var(--rule); padding: 24px 20px;">
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; letter-spacing: 0.12em; color: var(--slate); text-transform: uppercase; margin-bottom: 12px;">Option A</div>
+        <svg viewBox="0 0 280 180" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: auto;">
+          <!-- two separate boxes connected by a thin line -->
+          <rect x="10" y="40" width="100" height="100" rx="3" fill="#fef2f2" stroke="#f59e0b" stroke-width="1.5"/>
+          <text x="60" y="76" text-anchor="middle" font-size="10" fill="#b45309" font-family="JetBrains Mono,monospace" letter-spacing="0.5">BASE44</text>
+          <text x="60" y="98" text-anchor="middle" font-size="9" fill="#92400e">App 1 + App 2</text>
+          <text x="60" y="115" text-anchor="middle" font-size="9" fill="#92400e">(unchanged)</text>
+
+          <!-- thin sync line -->
+          <line x1="110" y1="90" x2="170" y2="90" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3 3"/>
+          <text x="140" y="84" text-anchor="middle" font-size="8" fill="#b45309" font-family="JetBrains Mono,monospace">API</text>
+
+          <rect x="170" y="40" width="100" height="100" rx="3" fill="#fff" stroke="#0d9488" stroke-width="1.5"/>
+          <text x="220" y="76" text-anchor="middle" font-size="10" fill="#0d9488" font-family="JetBrains Mono,monospace" letter-spacing="0.5">ZOHO</text>
+          <text x="220" y="98" text-anchor="middle" font-size="9" fill="#1e2d47">CRM</text>
+          <text x="220" y="115" text-anchor="middle" font-size="9" fill="#1e2d47">(new)</text>
+
+          <text x="140" y="165" text-anchor="middle" font-size="9" fill="#64748b" font-family="JetBrains Mono,monospace" letter-spacing="0.5">TWO SYSTEMS · SYNCED</text>
+        </svg>
+      </div>
+
+      <!-- Option B sketch (preferred) -->
+      <div style="background: var(--paper); border: 2px solid var(--teal); padding: 24px 20px; position: relative;">
+        <div style="position: absolute; top: -9px; left: 20px; background: var(--teal); color: var(--paper); padding: 3px 10px; font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase;">Recommended</div>
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; letter-spacing: 0.12em; color: var(--slate); text-transform: uppercase; margin-bottom: 12px;">Option B</div>
+        <svg viewBox="0 0 280 180" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: auto;">
+          <!-- One unified container with internal layers -->
+          <rect x="10" y="25" width="260" height="120" rx="4" fill="#fff" stroke="#0d9488" stroke-width="2"/>
+          <text x="140" y="45" text-anchor="middle" font-size="10" fill="#0d9488" font-family="JetBrains Mono,monospace" letter-spacing="1">ZOHO ECOSYSTEM</text>
+
+          <!-- internal app -->
+          <rect x="25" y="60" width="115" height="70" rx="3" fill="#0a1628"/>
+          <rect x="25" y="60" width="115" height="2" fill="#14b8a6"/>
+          <text x="82.5" y="80" text-anchor="middle" font-size="9" fill="#5eead4" font-family="JetBrains Mono,monospace" letter-spacing="0.5">THE APP</text>
+          <text x="82.5" y="100" text-anchor="middle" font-size="9" fill="#cbd5e1">Custom code</text>
+          <text x="82.5" y="115" text-anchor="middle" font-size="9" fill="#cbd5e1">Both UIs</text>
+
+          <!-- internal CRM -->
+          <rect x="150" y="60" width="115" height="70" rx="3" fill="#f7f4ec" stroke="#d4cdb8"/>
+          <text x="207.5" y="80" text-anchor="middle" font-size="9" fill="#0d9488" font-family="JetBrains Mono,monospace" letter-spacing="0.5">ZOHO CRM</text>
+          <text x="207.5" y="100" text-anchor="middle" font-size="9" fill="#1e2d47">Contacts</text>
+          <text x="207.5" y="115" text-anchor="middle" font-size="9" fill="#1e2d47">Deals · MA</text>
+
+          <text x="140" y="165" text-anchor="middle" font-size="9" fill="#0d9488" font-family="JetBrains Mono,monospace" letter-spacing="0.5">ONE SYSTEM · ONE LOGIN</text>
+        </svg>
+      </div>
+
+      <!-- Option C sketch -->
+      <div style="background: var(--paper-2); border: 1px solid var(--rule); padding: 24px 20px; opacity: 0.85;">
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; letter-spacing: 0.12em; color: var(--slate); text-transform: uppercase; margin-bottom: 12px;">Option C</div>
+        <svg viewBox="0 0 280 180" xmlns="http://www.w3.org/2000/svg" style="width: 100%; height: auto;">
+          <!-- Everything in Zoho but with limitation marks -->
+          <rect x="10" y="25" width="260" height="120" rx="4" fill="#fff" stroke="#dc2626" stroke-width="1.5"/>
+          <text x="140" y="45" text-anchor="middle" font-size="10" fill="#0d9488" font-family="JetBrains Mono,monospace" letter-spacing="1">ZOHO CREATOR</text>
+
+          <rect x="25" y="60" width="115" height="70" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-dasharray="3 2"/>
+          <text x="82.5" y="80" text-anchor="middle" font-size="9" fill="#dc2626" font-family="JetBrains Mono,monospace" letter-spacing="0.5">"APP"</text>
+          <text x="82.5" y="100" text-anchor="middle" font-size="9" fill="#dc2626">Drag-and-drop</text>
+          <text x="82.5" y="115" text-anchor="middle" font-size="9" fill="#dc2626">Limited UI</text>
+
+          <rect x="150" y="60" width="115" height="70" rx="3" fill="#f7f4ec" stroke="#d4cdb8"/>
+          <text x="207.5" y="80" text-anchor="middle" font-size="9" fill="#0d9488" font-family="JetBrains Mono,monospace" letter-spacing="0.5">ZOHO CRM</text>
+          <text x="207.5" y="100" text-anchor="middle" font-size="9" fill="#1e2d47">Contacts</text>
+          <text x="207.5" y="115" text-anchor="middle" font-size="9" fill="#1e2d47">Deals · MA</text>
+
+          <text x="140" y="165" text-anchor="middle" font-size="9" fill="#dc2626" font-family="JetBrains Mono,monospace" letter-spacing="0.5">CAPS WHAT WE CAN BUILD</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="options-grid">
+      <!-- Option A -->
+      <div class="option">
+        <div class="option-letter">A</div>
+        <div class="option-name">Keep both apps on Base44, connect to Zoho via API</div>
+        <div class="option-tagline">Leave the apps where they are, add a Zoho connection on top</div>
+        <div class="option-section pros">
+          <div class="option-section-title">Pros</div>
+          <ul>
+            <li>Fastest - work could start in a few weeks</li>
+            <li>Team already knows the platform</li>
+            <li>Nothing breaks; the apps keep working</li>
+            <li>Lowest near-term cost</li>
+          </ul>
+        </div>
+        <div class="option-section cons">
+          <div class="option-section-title">Cons</div>
+          <ul>
+            <li>We're tied to Base44's pricing and roadmap forever</li>
+            <li>Two systems means two logins for staff</li>
+            <li>Engineering team would rather write code than work around Base44's limitations</li>
+            <li>Every new franchise location adds more friction at the seams</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Option B (recommended) -->
+      <div class="option preferred">
+        <div class="option-badge">Recommended</div>
+        <div class="option-letter" style="color: var(--teal);">B</div>
+        <div class="option-name">Rebuild on Zoho's developer platform</div>
+        <div class="option-tagline">A code-based rebuild that runs inside Zoho's ecosystem</div>
+        <div class="option-section pros">
+          <div class="option-section-title">Pros</div>
+          <ul>
+            <li>Single Zoho login for all staff - no second system to learn</li>
+            <li>Built for franchising from day one</li>
+            <li>Engineering team writes real code, not low-code workarounds</li>
+            <li>Full control over the AI features and costs</li>
+            <li>Since the Base44 apps are still proof-of-concepts, there's nothing to migrate - we rebuild fresh using them as the design spec</li>
+          </ul>
+        </div>
+        <div class="option-section cons">
+          <div class="option-section-title">Cons</div>
+          <ul>
+            <li>Takes longer to get to the same feature set as today</li>
+            <li>Zoho's developer platform is less mature than alternatives</li>
+            <li>More operational responsibility falls to us</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Option C (rejected) -->
+      <div class="option rejected">
+        <div class="option-badge x">Not recommended</div>
+        <div class="option-letter">C</div>
+        <div class="option-name">Build everything inside Zoho using their drag-and-drop tools</div>
+        <div class="option-tagline">Everything in one vendor, but using low-code tools instead of real code</div>
+        <div class="option-section pros">
+          <div class="option-section-title">Pros</div>
+          <ul>
+            <li>One vendor for everything</li>
+            <li>Near-zero extra hosting cost</li>
+          </ul>
+        </div>
+        <div class="option-section cons">
+          <div class="option-section-title">Cons</div>
+          <ul>
+            <li>Their low-code tools can't build the kind of charts and interactive features the current apps have</li>
+            <li>Their AI is not on par with what we're using today</li>
+            <li>We'd be shaping our product around what the tool can do, not what the business needs</li>
+            <li>Our engineering team's skills wouldn't be used effectively</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="display" style="font-size: 1.4rem; margin-top: 64px; margin-bottom: 16px;">Side-by-side comparison</h3>
+
+    <div class="trade-table-wrap">
+      <table class="trade-table">
+        <thead>
+          <tr>
+            <th>What matters</th>
+            <th>A · Base44 + Zoho</th>
+            <th>B · Rebuild on Zoho</th>
+            <th>C · Low-code in Zoho</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Time to first working version</td>
+            <td><span class="rating green">Fastest</span></td>
+            <td><span class="rating amber">Longest</span></td>
+            <td><span class="rating amber">Medium</span></td>
+          </tr>
+          <tr>
+            <td>Cost to build</td>
+            <td><span class="rating green">Low</span></td>
+            <td><span class="rating amber">High</span></td>
+            <td><span class="rating amber">Medium</span></td>
+          </tr>
+          <tr>
+            <td>Risk of losing features</td>
+            <td><span class="rating green">None</span></td>
+            <td><span class="rating amber">Temporary</span></td>
+            <td><span class="rating red">Permanent</span></td>
+          </tr>
+          <tr>
+            <td>Long-term flexibility</td>
+            <td><span class="rating amber">Capped</span></td>
+            <td><span class="rating green">Full</span></td>
+            <td><span class="rating red">Limited</span></td>
+          </tr>
+          <tr>
+            <td>Fit with how franchising will work</td>
+            <td><span class="rating amber">Workable</span></td>
+            <td><span class="rating green">Built-in</span></td>
+            <td><span class="rating amber">Forced</span></td>
+          </tr>
+          <tr>
+            <td>One login for all staff</td>
+            <td><span class="rating red">No</span></td>
+            <td><span class="rating green">Yes</span></td>
+            <td><span class="rating green">Yes</span></td>
+          </tr>
+          <tr>
+            <td>AI &amp; analytics quality</td>
+            <td><span class="rating green">High</span></td>
+            <td><span class="rating green">High</span></td>
+            <td><span class="rating red">Low</span></td>
+          </tr>
+          <tr>
+            <td>Vendor dependence</td>
+            <td><span class="rating amber">Base44 + Zoho</span></td>
+            <td><span class="rating green">Zoho only</span></td>
+            <td><span class="rating green">Zoho only</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<div class="divider">·  ·  ·</div>
+
+<!-- ============ HOW IT ACTUALLY WORKS ============ -->
+<section>
+  <div class="container">
+    <div class="section-num">05 · How Option B actually works in practice</div>
+    <h2 class="section-title">A single workflow, end to end.</h2>
+    <p class="section-lede">To make the choice concrete, here's how a real assessment flows through the recommended system - from the moment a client walks in, to the moment a follow-up campaign reaches them weeks later. Every box is one system doing one job.</p>
+
+    <div class="flow-wrap" style="padding: 36px 20px;">
+      <svg viewBox="0 0 1100 540" xmlns="http://www.w3.org/2000/svg" style="font-family: 'Inter Tight', sans-serif;">
+
+        <!-- LEFT COLUMN HEADER: ZOHO -->
+        <rect x="20" y="20" width="240" height="32" rx="2" fill="#fff" stroke="#0d9488" stroke-width="2"/>
+        <text x="140" y="40" text-anchor="middle" font-size="11" fill="#0d9488" font-family="JetBrains Mono,monospace" letter-spacing="1.5" font-weight="600">ZOHO</text>
+
+        <!-- MIDDLE COLUMN HEADER: APP -->
+        <rect x="430" y="20" width="240" height="32" rx="2" fill="#0a1628"/>
+        <rect x="430" y="20" width="240" height="2" fill="#14b8a6"/>
+        <text x="550" y="40" text-anchor="middle" font-size="11" fill="#5eead4" font-family="JetBrains Mono,monospace" letter-spacing="1.5" font-weight="600">THE APP</text>
+
+        <!-- RIGHT COLUMN HEADER: DEVICES & PEOPLE -->
+        <rect x="840" y="20" width="240" height="32" rx="2" fill="#efe9dc" stroke="#a8a08c"/>
+        <text x="960" y="40" text-anchor="middle" font-size="11" fill="#0a1628" font-family="JetBrains Mono,monospace" letter-spacing="1.5" font-weight="600">DEVICES &amp; PEOPLE</text>
+
+        <!-- STEP 1: Lead enters Zoho -->
+        <circle cx="40" cy="92" r="10" fill="#0d9488"/>
+        <text x="40" y="96" text-anchor="middle" font-size="10" fill="#fff" font-weight="600">1</text>
+        <rect x="60" y="76" width="200" height="48" rx="3" fill="#fff" stroke="#d4cdb8"/>
+        <text x="160" y="95" text-anchor="middle" font-size="12" fill="#0a1628" font-weight="500">Lead captured</text>
+        <text x="160" y="112" text-anchor="middle" font-size="10" fill="#64748b">Website form, walk-in, referral</text>
+
+        <!-- arrow down right -->
+        <path d="M 260 100 Q 350 100 350 175 Q 350 200 432 200" stroke="#94a3b8" stroke-width="1.2" fill="none" stroke-dasharray="3 3" marker-end="url(#workflow-arr)"/>
+
+        <!-- STEP 2: APP - coach books assessment -->
+        <circle cx="450" cy="200" r="10" fill="#14b8a6"/>
+        <text x="450" y="204" text-anchor="middle" font-size="10" fill="#fff" font-weight="600">2</text>
+        <rect x="470" y="184" width="200" height="48" rx="3" fill="#0a1628"/>
+        <text x="570" y="203" text-anchor="middle" font-size="12" fill="#f7f4ec" font-weight="500">Coach opens app</text>
+        <text x="570" y="220" text-anchor="middle" font-size="10" fill="#94a3b8">Pulls contact from Zoho · creates assessment</text>
+
+        <!-- arrow right -->
+        <path d="M 670 208 L 838 208" stroke="#94a3b8" stroke-width="1.2" fill="none" stroke-dasharray="3 3" marker-end="url(#workflow-arr)"/>
+
+        <!-- STEP 3: client + tech in person -->
+        <circle cx="860" cy="208" r="10" fill="#a8a08c"/>
+        <text x="860" y="212" text-anchor="middle" font-size="10" fill="#fff" font-weight="600">3</text>
+        <rect x="880" y="184" width="200" height="48" rx="3" fill="#efe9dc" stroke="#a8a08c"/>
+        <text x="980" y="203" text-anchor="middle" font-size="12" fill="#0a1628" font-weight="500">In-person session</text>
+        <text x="980" y="220" text-anchor="middle" font-size="10" fill="#64748b">Kinotek, VO2 Master, GymAware run</text>
+
+        <!-- arrow back left -->
+        <path d="M 880 264 L 670 264" stroke="#a8a08c" stroke-width="1.2" fill="none" stroke-dasharray="3 3" marker-end="url(#workflow-arr-slate)"/>
+
+        <!-- STEP 4: coach uploads PDF to APP -->
+        <circle cx="450" cy="272" r="10" fill="#14b8a6"/>
+        <text x="450" y="276" text-anchor="middle" font-size="10" fill="#fff" font-weight="600">4</text>
+        <rect x="470" y="256" width="200" height="48" rx="3" fill="#0a1628"/>
+        <text x="570" y="275" text-anchor="middle" font-size="12" fill="#f7f4ec" font-weight="500">Device files uploaded</text>
+        <text x="570" y="292" text-anchor="middle" font-size="10" fill="#94a3b8">PDFs and CSVs drop into the app</text>
+
+        <!-- arrow down -->
+        <path d="M 570 304 L 570 332" stroke="#14b8a6" stroke-width="1.5" fill="none" marker-end="url(#workflow-arr-teal)"/>
+
+        <!-- STEP 5: APP AI extracts -->
+        <circle cx="450" cy="350" r="10" fill="#14b8a6"/>
+        <text x="450" y="354" text-anchor="middle" font-size="10" fill="#fff" font-weight="600">5</text>
+        <rect x="470" y="334" width="200" height="48" rx="3" fill="#0a1628"/>
+        <text x="570" y="353" text-anchor="middle" font-size="12" fill="#f7f4ec" font-weight="500">AI extracts the numbers</text>
+        <text x="570" y="370" text-anchor="middle" font-size="10" fill="#94a3b8">Stores assessment · generates insights</text>
+
+        <!-- arrow down -->
+        <path d="M 570 382 L 570 410" stroke="#14b8a6" stroke-width="1.5" fill="none" marker-end="url(#workflow-arr-teal)"/>
+
+        <!-- STEP 6: APP generates report -->
+        <circle cx="450" cy="428" r="10" fill="#14b8a6"/>
+        <text x="450" y="432" text-anchor="middle" font-size="10" fill="#fff" font-weight="600">6</text>
+        <rect x="470" y="412" width="200" height="48" rx="3" fill="#0a1628"/>
+        <text x="570" y="431" text-anchor="middle" font-size="12" fill="#f7f4ec" font-weight="500">Report &amp; recommendation</text>
+        <text x="570" y="448" text-anchor="middle" font-size="10" fill="#94a3b8">PDF for client · package suggested</text>
+
+        <!-- arrow left to Zoho -->
+        <path d="M 470 436 Q 380 436 380 360 Q 380 320 262 320" stroke="#94a3b8" stroke-width="1.2" fill="none" stroke-dasharray="3 3" marker-end="url(#workflow-arr)"/>
+        <text x="345" y="378" text-anchor="middle" font-size="9" fill="#64748b" font-family="JetBrains Mono,monospace" letter-spacing="0.5">SUMMARY SENT TO ZOHO</text>
+
+        <!-- STEP 7: ZOHO updates contact -->
+        <circle cx="40" cy="320" r="10" fill="#0d9488"/>
+        <text x="40" y="324" text-anchor="middle" font-size="10" fill="#fff" font-weight="600">7</text>
+        <rect x="60" y="304" width="200" height="48" rx="3" fill="#fff" stroke="#d4cdb8"/>
+        <text x="160" y="323" text-anchor="middle" font-size="12" fill="#0a1628" font-weight="500">Contact updated</text>
+        <text x="160" y="340" text-anchor="middle" font-size="10" fill="#64748b">Latest assessment date, score, status</text>
+
+        <!-- arrow down -->
+        <path d="M 160 352 L 160 380" stroke="#0d9488" stroke-width="1.5" fill="none" marker-end="url(#workflow-arr-deep)"/>
+
+        <!-- STEP 8: ZOHO creates Deal -->
+        <circle cx="40" cy="398" r="10" fill="#0d9488"/>
+        <text x="40" y="402" text-anchor="middle" font-size="10" fill="#fff" font-weight="600">8</text>
+        <rect x="60" y="382" width="200" height="48" rx="3" fill="#fff" stroke="#d4cdb8"/>
+        <text x="160" y="401" text-anchor="middle" font-size="12" fill="#0a1628" font-weight="500">Deal opened</text>
+        <text x="160" y="418" text-anchor="middle" font-size="10" fill="#64748b">Annual Membership · $199</text>
+
+        <!-- arrow down -->
+        <path d="M 160 430 L 160 458" stroke="#0d9488" stroke-width="1.5" fill="none" marker-end="url(#workflow-arr-deep)"/>
+
+        <!-- STEP 9: ZOHO Campaign -->
+        <circle cx="40" cy="476" r="10" fill="#0d9488"/>
+        <text x="40" y="480" text-anchor="middle" font-size="10" fill="#fff" font-weight="600">9</text>
+        <rect x="60" y="460" width="200" height="48" rx="3" fill="#fff" stroke="#d4cdb8"/>
+        <text x="160" y="479" text-anchor="middle" font-size="12" fill="#0a1628" font-weight="500">Follow-up sent</text>
+        <text x="160" y="496" text-anchor="middle" font-size="10" fill="#64748b">Campaign email · invoice via Books</text>
+
+        <!-- arrow right to client -->
+        <path d="M 262 484 Q 700 484 838 484" stroke="#a8a08c" stroke-width="1.2" fill="none" stroke-dasharray="3 3" marker-end="url(#workflow-arr-slate)"/>
+
+        <!-- STEP 10: client receives -->
+        <circle cx="860" cy="484" r="10" fill="#a8a08c"/>
+        <text x="860" y="488" text-anchor="middle" font-size="10" fill="#fff" font-weight="600">10</text>
+        <rect x="880" y="460" width="200" height="48" rx="3" fill="#efe9dc" stroke="#a8a08c"/>
+        <text x="980" y="479" text-anchor="middle" font-size="12" fill="#0a1628" font-weight="500">Client receives</text>
+        <text x="980" y="496" text-anchor="middle" font-size="10" fill="#64748b">Report PDF · email · portal access</text>
+
+        <defs>
+          <marker id="workflow-arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M 0 0 L 8 4 L 0 8 z" fill="#94a3b8"/>
+          </marker>
+          <marker id="workflow-arr-teal" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M 0 0 L 8 4 L 0 8 z" fill="#14b8a6"/>
+          </marker>
+          <marker id="workflow-arr-deep" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M 0 0 L 8 4 L 0 8 z" fill="#0d9488"/>
+          </marker>
+          <marker id="workflow-arr-slate" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M 0 0 L 8 4 L 0 8 z" fill="#a8a08c"/>
+          </marker>
+        </defs>
+      </svg>
+      <div class="flow-caption">A FULL ASSESSMENT CYCLE · LEAD TO FOLLOW-UP</div>
+    </div>
+
+    <div class="grid-3" style="margin-top: 40px;">
+      <div style="padding: 20px 24px; background: var(--paper); border-left: 3px solid #0d9488;">
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; letter-spacing: 0.1em; color: #0d9488; margin-bottom: 8px; text-transform: uppercase;">Zoho's job</div>
+        <p style="font-size: 0.92rem; color: var(--ink-3); line-height: 1.55;">Hold the customer relationship from lead to renewal. Trigger campaigns, deals, invoices. Stay focused on the commercial side.</p>
+      </div>
+      <div style="padding: 20px 24px; background: var(--paper); border-left: 3px solid #14b8a6;">
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; letter-spacing: 0.1em; color: #14b8a6; margin-bottom: 8px; text-transform: uppercase;">The app's job</div>
+        <p style="font-size: 0.92rem; color: var(--ink-3); line-height: 1.55;">Capture the assessment, extract the data, generate insights, produce reports. Stay focused on the operational and analytical side.</p>
+      </div>
+      <div style="padding: 20px 24px; background: var(--paper); border-left: 3px solid var(--rule-strong);">
+        <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; letter-spacing: 0.1em; color: var(--slate); margin-bottom: 8px; text-transform: uppercase;">What the user sees</div>
+        <p style="font-size: 0.92rem; color: var(--ink-3); line-height: 1.55;">One login. Two surfaces (coach view, clinician view). One source of truth per person, no matter which side of the business they're on.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider">·  ·  ·</div>
+
+<!-- ============ RECOMMENDATION ============ -->
+<section class="rec-section">
+  <div class="container">
+    <div class="section-num">06 · The recommendation</div>
+    <h2 class="rec-headline">Option B - rebuild on Zoho's developer platform.</h2>
+    <p class="rec-text">The Base44 apps did their job: they proved the product idea works. But they were always meant to be proofs-of-concept, and the foundation we want long-term is different. Since Zoho is going to be the central system for sales, marketing, and operations anyway, the operational app should live in the same ecosystem. That means one login, one customer record, one place for everything that matters as we franchise.</p>
+
+    <div class="rec-points">
+      <div class="rec-point">
+        <div class="rec-point-label">Why now</div>
+        <h4>The apps are still proofs-of-concept</h4>
+        <p>This is the cheapest moment this decision will ever cost. Every month we add features and users on the current foundation, the cost of changing course goes up. Right now, there's nothing to migrate.</p>
+      </div>
+
+      <div class="rec-point">
+        <div class="rec-point-label">Why Zoho</div>
+        <h4>The decision to make Zoho central is already made</h4>
+        <p>Once Zoho is the brain for sales, marketing, and campaigns, having the operational app outside it creates a permanent seam. Inside the Zoho ecosystem, staff use one login and customer data flows naturally.</p>
+      </div>
+
+      <div class="rec-point">
+        <div class="rec-point-label">Why a code rebuild</div>
+        <h4>The team is built for code, not drag-and-drop</h4>
+        <p>The low-code path inside Zoho can't build what the apps already do today. The code-based path inside Zoho can - and lets the engineering team work the way they're strongest.</p>
+      </div>
+
+      <div class="rec-point">
+        <div class="rec-point-label">Why one rebuild instead of two</div>
+        <h4>The two apps should share a foundation</h4>
+        <p>A clinical client and a performance athlete might be the same person. Sharing the customer record across both surfaces means we never lose that connection - and it's much easier to add franchises when there's one system to extend.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="container">
+    <div class="footer-row">
+      <div class="mark">IMTI Platform · Architecture Decision</div>
+      <div>May 2026 · Internal</div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
